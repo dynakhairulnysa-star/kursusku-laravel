@@ -2,35 +2,13 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\CourseController; // Tambahan untuk Week 10
-use Illuminate\Http\Request;
+use App\Http\Controllers\CourseController;
+use App\Http\Controllers\EnrollmentController;
 
 // Route untuk Halaman Beranda
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Route untuk Halaman Form Pendaftaran
-Route::get('/pendaftaran', function () {
-    $courses = [
-        1 => ['name' => 'Web Dasar'],
-        2 => ['name' => 'PHP Dasar'],
-        3 => ['name' => 'Laravel Dasar'],
-    ];
-    return view('enrollments.create', compact('courses'));
-})->name('enrollments.create');
-
-// Route untuk Memproses Form (Validasi)
-Route::post('/pendaftaran/preview', function (Request $request) {
-    $data = $request->validate([
-        'name' => ['required', 'string', 'min:3', 'max:100'],
-        'email' => ['required', 'email'],
-        'course_id' => ['required', 'integer'],
-    ]);
-    return back()
-        ->with('success', 'Form lolos validasi. Database akan ditambahkan pada pertemuan berikutnya.')
-        ->withInput();
-})->name('enrollments.preview');
-
-// Route Baru: JSON untuk Cek Sisa Kursi (Ajax)
+// Route JSON untuk Cek Sisa Kursi (Ajax Week 9)
 Route::get('/courses/{course}/availability', function (int $course) {
     $availability = [
         1 => ['course' => 'Web Dasar', 'remaining' => 12],
@@ -41,5 +19,10 @@ Route::get('/courses/{course}/availability', function (int $course) {
     return response()->json($availability[$course]);
 })->name('courses.availability');
 
-// Route Resource untuk CRUD Course (Week 10)
+// Route Resource untuk CRUD Course (Week 10 & 11)
 Route::resource('courses', CourseController::class);
+
+// Route Resource untuk Enrollment (Week 12)
+// Ini otomatis membuat route enrollments.index, enrollments.create, dan enrollments.store
+Route::resource('enrollments', EnrollmentController::class)
+    ->only(['index', 'create', 'store']);
