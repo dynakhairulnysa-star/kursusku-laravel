@@ -5,13 +5,36 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
+use Illuminate\Http\Request; // <-- Tambahan import untuk Request
 
 class CourseController extends Controller
 {
-    public function index()
+    public function index(Request $request) // <-- Tambahan Request $request
     {
-        $courses = Course::latest()->get();
-        return view('courses.index', compact('courses'));
+        // 1. Ambil input search (q) dan filter status dari URL
+        $search = trim((string) $request->query('q'));
+        $status = trim((string) $request->query('status'));
+        
+        // 2. Tentukan status apa saja yang diizinkan
+        $allowedStatuses = ['open', 'closed', 'draft'];
+
+        // 3. Query Database dengan fitur Search, Filter, dan Pagination
+        $courses = Course::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('code', 'like', "%{$search}%")
+                      ->orWhere('name', 'like', "%{$search}%");
+                });
+            })
+            ->when(in_array($status, $allowedStatuses, true), function ($query) use ($status) {
+                $query->where('status', $status);
+            })
+            ->orderBy('name')
+            ->paginate(10) // <-- Maksimal 10 data per halaman
+            ->withQueryString(); // <-- Menjaga parameter q & status saat pindah halaman
+
+        // 4. Kirim data ke view
+        return view('courses.index', compact('courses', 'search', 'status'));
     }
 
     public function create()
