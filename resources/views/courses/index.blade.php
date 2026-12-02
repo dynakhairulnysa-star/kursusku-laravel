@@ -6,10 +6,10 @@
 <style>
     /* 1. Memperbaiki warna teks input agar terlihat di background gelap */
     .form-control::placeholder {
-        color: #adb5bd !important; /* Warna abu-abu terang untuk placeholder */
+        color: #adb5bd !important; 
     }
     .form-control, .form-select {
-        color: #ffffff !important; /* Paksa teks yang diketik jadi putih */
+        color: #ffffff !important; 
     }
     .form-control:focus, .form-select:focus {
         background-color: #343a40 !important;
@@ -107,11 +107,19 @@
                                     <div class="d-flex gap-2 flex-wrap justify-content-center">
                                         <a href="{{ route('courses.show', $course) }}" class="btn btn-sm btn-outline-info">Detail</a>
                                         <a href="{{ route('courses.edit', $course) }}" class="btn btn-sm btn-outline-warning">Edit</a>
-                                        <form method="POST" action="{{ route('courses.destroy', $course) }}" onsubmit="return confirm('Hapus kursus ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
-                                        </form>
+                                        
+                                        <!-- ========================================== -->
+                                        <!-- TAMBAHAN UAS: SEMBUNYIKAN TOMBOL HAPUS UNTUK OPERATOR -->
+                                        <!-- ========================================== -->
+                                        @if(auth()->check() && auth()->user()->role === 'admin')
+                                            <form method="POST" action="{{ route('courses.destroy', $course) }}" onsubmit="return confirm('Hapus kursus ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                            </form>
+                                        @endif
+                                        <!-- ========================================== -->
+                                        
                                     </div>
                                 </td>
                             </tr>

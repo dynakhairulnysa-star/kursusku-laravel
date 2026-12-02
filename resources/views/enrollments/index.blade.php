@@ -1,63 +1,71 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Pendaftaran')
+@section('title', 'Daftar Kursus')
 
 @section('content')
+<style>
+    /* CSS untuk tabel dan gambar */
+    .table-dark { --bs-table-bg: rgba(10, 20, 40, 0.8); border-color: #00d2ff; }
+    .table-dark th { background-color: #050814; color: #00d2ff; border-bottom: 2px solid #00d2ff; }
+    .img-avatar { width: 40px; height: 40px; object-fit: cover; border-radius: 50%; border: 1px solid #00d2ff; }
+</style>
+
 <div class="container py-4">
     <!-- Header Halaman -->
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h1 class="h3 mb-1 text-white fw-bold">Laporan Enrollment KursusKu</h1>
-            <p class="text-secondary mb-0">Data pendaftaran peserta dari MySQL.</p>
+            <h1 class="h3 text-white mb-1">Daftar Kursus</h1>
+            <p class="text-secondary mb-0">Data diambil dari MySQL melalui Eloquent.</p>
         </div>
-        <a href="{{ route('enrollments.create') }}" class="btn btn-primary fw-bold px-4 py-2">
-            + Tambah Pendaftaran
-        </a>
+        <a href="{{ route('courses.create') }}" class="btn btn-primary">+ Tambah Kursus</a>
     </div>
 
-    <!-- Alert Sukses -->
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    <!-- Card Tabel -->
-    <div class="card custom-card shadow-lg border-0">
+    <!-- Filter / Pencarian (Sesuaikan dengan form asli Anda jika ada) -->
+    <div class="card bg-dark border-secondary shadow-lg">
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-dark table-hover mb-0 align-middle">
                     <thead>
                         <tr>
-                            <!-- Menggunakan text-white dan fw-bolder agar judul tebal dan terang -->
-                            <th class="py-3 px-4 text-white fw-bolder" style="width: 25%;">Peserta</th>
-                            <th class="py-3 px-4 text-white fw-bolder" style="width: 25%;">Kursus</th>
-                            <th class="py-3 px-4 text-white fw-bolder" style="width: 25%;">Tanggal Mulai</th>
-                            <!-- text-center agar judul Status di tengah -->
-                            <th class="py-3 px-4 text-white fw-bolder text-center" style="width: 25%;">Status</th>
+                            <!-- INI TAMBAHAN KOLOM FOTO -->
+                            <th class="py-3 px-3 text-center">Foto</th>
+                            
+                            <th class="py-3 px-3">Kode</th>
+                            <th class="py-3 px-3">Nama</th>
+                            <th class="py-3 px-3">Biaya</th>
+                            <th class="py-3 px-3">Kuota</th>
+                            <th class="py-3 px-3">Mulai</th>
+                            <th class="py-3 px-3">Status</th>
+                            <th class="py-3 px-3">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($enrollments as $enrollment)
+                        @forelse ($courses as $course)
                             <tr>
-                                <td class="py-3 px-4 text-white fw-medium">{{ $enrollment->participant->name }}</td>
-                                <td class="py-3 px-4 text-white fw-medium">{{ $enrollment->course->name }}</td>
-                                <td class="py-3 px-4 text-light">
-                                    {{ $enrollment->course->start_date ? $enrollment->course->start_date->format('d M Y') : '-' }}
+                                <!-- INI GAMBARNYA -->
+                                <td class="py-3 px-3 text-center">
+                                    <img src="{{ asset('images/avatar-default.jpeg') }}" alt="Foto" class="img-avatar">
                                 </td>
-                                <!-- text-center pada td agar badge status ada di tengah -->
-                                <td class="py-3 px-4 text-center">
-                                    <span class="badge bg-success px-3 py-2 rounded-pill fw-bold" style="font-size: 0.85rem;">
-                                        {{ ucfirst($enrollment->status) }}
+
+                                <!-- Data Bawaan Daftar Kursus -->
+                                <td class="py-3 px-3">{{ $course->kode }}</td>
+                                <td class="py-3 px-3">{{ $course->nama }}</td>
+                                <td class="py-3 px-3">Rp {{ number_format($course->biaya, 0, ',', '.') }}</td>
+                                <td class="py-3 px-3">{{ $course->kuota }}</td>
+                                <td class="py-3 px-3">{{ \Carbon\Carbon::parse($course->mulai)->format('d/m/Y') }}</td>
+                                <td class="py-3 px-3">
+                                    <span class="badge {{ $course->status == 'Open' ? 'bg-success' : 'bg-secondary' }}">
+                                        {{ $course->status }}
                                     </span>
+                                </td>
+                                <td class="py-3 px-3">
+                                    <a href="#" class="btn btn-sm btn-outline-info">Detail</a>
+                                    <a href="#" class="btn btn-sm btn-outline-warning">Edit</a>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="text-center py-5 text-muted">
-                                    <em>Belum ada data pendaftaran.</em>
-                                </td>
+                                <td colspan="8" class="text-center py-4 text-secondary">Belum ada data kursus.</td>
                             </tr>
                         @endforelse
                     </tbody>

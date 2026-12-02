@@ -68,6 +68,13 @@ class CourseController extends Controller
 
     public function destroy(Course $course)
     {
+        // ==========================================
+        // TAMBAHAN UAS: CEK ROLE (ADMIN / OPERATOR)
+        // ==========================================
+        if (auth()->user()->role === 'operator') {
+            abort(403, 'Akses Ditolak: Operator tidak diizinkan menghapus data.');
+        }
+
         $course->delete();
         return to_route('courses.index')
             ->with('success', 'Kursus berhasil dihapus.');

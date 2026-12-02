@@ -1,14 +1,18 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminController; // Tambahan import AdminController
 
-// Route untuk Halaman Beranda
+// ==========================================
+// RUTE PUBLIK
+// ==========================================
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Route JSON untuk Cek Sisa Kursi (Ajax Week 9)
 Route::get('/courses/{course}/availability', function (int $course) {
     $availability = [
         1 => ['course' => 'Web Dasar', 'remaining' => 12],
@@ -19,10 +23,34 @@ Route::get('/courses/{course}/availability', function (int $course) {
     return response()->json($availability[$course]);
 })->name('courses.availability');
 
-// Route Resource untuk CRUD Course (Week 10 & 11)
 Route::resource('courses', CourseController::class);
+Route::resource('enrollments', EnrollmentController::class)->only(['index', 'create', 'store']);
 
-// Route Resource untuk Enrollment (Week 12)
-// Ini otomatis membuat route enrollments.index, enrollments.create, dan enrollments.store
-Route::resource('enrollments', EnrollmentController::class)
-    ->only(['index', 'create', 'store']);
+// ==========================================
+// RUTE AUTENTIKASI
+// ==========================================
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/dashboard', [AuthController::class, 'dashboard'])->middleware('auth')->name('dashboard');
+
+// ==========================================
+// RUTE PROFIL
+// ==========================================
+Route::get('/profile', function () {
+    return view('auth.profile'); 
+})->middleware('auth')->name('profile');
+
+Route::post('/profile/update-password', [AuthController::class, 'updatePassword'])->name('profile.updatePassword')->middleware('auth');
+
+// ==========================================
+// RUTE PENDAFTARAN PUBLIK (VISITOR)
+// ==========================================
+Route::get('/daftar-publik', [EnrollmentController::class, 'publicCreate'])->name('public.register');
+Route::post('/daftar-publik', [EnrollmentController::class, 'publicStore'])->name('public.store');
+
+// ==========================================
+// RUTE ADMIN / OPERATOR (DATA PESERTA & PENDAFTARAN)
+// ==========================================
+Route::get('/admin/peserta', [AdminController::class, 'dataPeserta'])->name('admin.peserta');
+Route::get('/admin/pendaftaran', [AdminController::class, 'dataPendaftaran'])->name('admin.pendaftaran');
