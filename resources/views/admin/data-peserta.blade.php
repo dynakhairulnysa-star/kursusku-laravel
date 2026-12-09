@@ -3,19 +3,18 @@
 @section('content')
 <div class="container mt-5 mb-5" style="min-height: 70vh;">
     
-    <!-- Judul & Sub-judul (Sama seperti halaman Kursus) -->
+    <!-- Judul & Sub-judul -->
     <div class="mb-4 d-flex justify-content-between align-items-end">
         <div>
             <h2 class="text-white mb-1">Data Peserta</h2>
             <p class="text-secondary mb-0">Data diambil dari MySQL melalui Eloquent.</p>
         </div>
-        <!-- Tombol Tambah (Opsional, agar layout sejajar dengan halaman Kursus) -->
         <a href="#" class="btn btn-primary fw-bold px-3 py-2">
             + Tambah Peserta
         </a>
     </div>
     
-    <!-- Card Tabel dengan efek transparan gelap -->
+    <!-- Card Tabel -->
     <div class="card bg-dark bg-opacity-75 text-white shadow border-secondary">
         <div class="card-body p-0">
             <table class="table table-dark table-hover align-middle mb-0">
@@ -44,10 +43,12 @@
                         <td class="px-4">{{ $p->email }}</td>
                         <td class="px-4">{{ $p->phone ?? '-' }}</td>
                         
-                        <!-- AKSI: Tombol dibuat OUTLINE agar sama seperti halaman Kursus -->
+                        <!-- AKSI: Tombol Edit sudah diperbaiki -->
                         <td class="px-4 text-center">
                             <a href="#" class="btn btn-outline-info btn-sm">Detail</a>
-                            <a href="#" class="btn btn-outline-warning btn-sm">Edit</a>
+                            
+                            <!-- INI YANG DIUBAH: Mengarah ke halaman edit -->
+                            <a href="{{ route('admin.peserta.edit', $p->id) }}" class="btn btn-outline-warning btn-sm">Edit</a>
 
                             @if(auth()->user()->role === 'admin')
                                 <form action="#" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus peserta ini?')">

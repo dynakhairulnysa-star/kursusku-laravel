@@ -6,7 +6,9 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\AdminController; // Tambahan import AdminController
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\ExportController; // Dipindah ke atas agar rapi
 
 // ==========================================
 // RUTE PUBLIK
@@ -54,3 +56,20 @@ Route::post('/daftar-publik', [EnrollmentController::class, 'publicStore'])->nam
 // ==========================================
 Route::get('/admin/peserta', [AdminController::class, 'dataPeserta'])->name('admin.peserta');
 Route::get('/admin/pendaftaran', [AdminController::class, 'dataPendaftaran'])->name('admin.pendaftaran');
+
+// TAMBAHAN: Rute Edit & Update Peserta (Untuk Pengujian 2)
+Route::get('/admin/peserta/{participant}/edit', [AdminController::class, 'editPeserta'])->name('admin.peserta.edit');
+Route::put('/admin/peserta/{participant}', [AdminController::class, 'updatePeserta'])->name('admin.peserta.update');
+
+// ==========================================
+// RUTE AUDIT LOG (UAS P16)
+// ==========================================
+Route::get('/audit-logs', [AuditLogController::class, 'index'])->middleware('auth')->name('audit-logs.index');
+
+// ==========================================
+// RUTE EXPORT CSV & PDF
+// ==========================================
+Route::get('/export/enrollment/csv', [ExportController::class, 'exportCsv'])->name('export.enrollment.csv')->middleware('auth');
+Route::get('/export/enrollment/pdf', [ExportController::class, 'exportPdf'])->name('export.enrollment.pdf')->middleware('auth');
+Route::get('/export/course/csv', [ExportController::class, 'exportCourseCsv'])->name('export.course.csv')->middleware('auth');
+Route::get('/export/course/pdf', [ExportController::class, 'exportCoursePdf'])->name('export.course.pdf')->middleware('auth');

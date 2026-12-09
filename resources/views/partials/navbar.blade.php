@@ -23,6 +23,9 @@
                 <a href="{{ route('admin.peserta') }}" class="nav-link-custom text-light text-decoration-none" style="font-size: 0.9rem; font-weight: 500;">Data Peserta</a>
                 <a href="{{ route('admin.pendaftaran') }}" class="nav-link-custom text-light text-decoration-none" style="font-size: 0.9rem; font-weight: 500;">Data Pendaftaran</a>
                 
+                <!-- TAMBAHAN MENU AUDIT LOG -->
+                <a href="{{ route('audit-logs.index') }}" class="nav-link-custom text-light text-decoration-none" style="font-size: 0.9rem; font-weight: 500;">Audit Log</a>
+
                 @if(auth()->user()->role === 'admin')
                     <a href="#" class="nav-link-custom text-light text-decoration-none" style="font-size: 0.9rem; font-weight: 500;">Kelola Akun</a>
                 @endif

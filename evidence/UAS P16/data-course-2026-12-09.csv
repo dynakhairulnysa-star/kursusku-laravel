@@ -1,0 +1,31 @@
+Kode,Nama,Biaya,Kuota,Status
+UI-101,"Bootstrap UI",300000,25,draft
+WEB-101,"Web Dasar",300000,25,open
+PHP-101,"PHP Fundamental",400000,25,open
+LRV-101,"Laravel Dasar",500000,20,open
+SQL-101,"MySQL Dasar",350000,30,open
+JS-101,"JavaScript Dasar",400000,20,open
+AJAX-101,"jQuery dan Ajax",450000,20,draft
+API-101,"REST API Dasar",550000,18,closed
+DUMMY-1,"Kursus Dummy 1 Update",100000,20,open
+DUMMY-2,"Kursus Dummy 2",100000,20,open
+DUMMY-3,"Kursus Dummy 3",100000,20,open
+DUMMY-4,"Kursus Dummy 4",100000,20,open
+DUMMY-5,"Kursus Dummy 5",100000,20,open
+DUMMY-6,"Kursus Dummy 6",100000,20,open
+DUMMY-7,"Kursus Dummy 7",100000,20,open
+DUMMY-8,"Kursus Dummy 8",100000,20,open
+DUMMY-9,"Kursus Dummy 9",100000,20,open
+DUMMY-10,"Kursus Dummy 10",100000,20,open
+DUMMY-11,"Kursus Dummy 11",100000,20,open
+DUMMY-12,"Kursus Dummy 12",100000,20,open
+DUMMY-13,"Kursus Dummy 13",100000,20,open
+DUMMY-14,"Kursus Dummy 14",100000,20,open
+DUMMY-15,"Kursus Dummy 15",100000,20,open
+DUMMY-16,"Kursus Dummy 16",100000,20,closed
+DUMMY-17,"Kursus Dummy 17",100000,20,open
+DUMMY-18,"Kursus Dummy 18",100000,20,open
+DUMMY-19,"Kursus Dummy 19",100000,20,draft
+DUMMY-20,"Kursus Dummy 20",100000,20,closed
+AUDIT-01,"Kursus Tes Audit Log",100000,10,open
+AUDIT-02,"Kursus Tes Audit",100000,10,open

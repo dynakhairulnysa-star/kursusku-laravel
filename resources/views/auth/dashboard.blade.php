@@ -1,15 +1,18 @@
 @extends('layouts.app')
 
 @section('content')
+<!-- Load Chart.js dari CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <div class="container py-5">
     <!-- Header -->
     <div class="mb-4">
-        <p class="text-info fw-bold mb-1" style="font-family: 'Orbitron', sans-serif; letter-spacing: 1px;">STAFF DASHBOARD</p>
+        <p class="text-info fw-bold mb-1" style="font-family: 'Orbitron', sans-serif; letter-spacing: 1px;">ADVANCED ANALYTICS DASHBOARD</p>
         <h2 class="text-white fw-bold">Halo, {{ Auth::user()->name }} 👋</h2>
-        <p class="text-secondary">Ringkasan data operasional KursusKu.</p>
+        <p class="text-secondary">Ringkasan data operasional dan analitik KursusKu.</p>
     </div>
 
-    <!-- Statistik Cards -->
+    <!-- 4 KPI Utama -->
     <div class="row g-3 mb-4">
         <div class="col-md-3">
             <div class="card bg-dark border-info text-white shadow-lg h-100">
@@ -45,8 +48,59 @@
         </div>
     </div>
 
+    <!-- 3 KPI Tambahan (UAS P16) -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card bg-dark border-secondary text-white shadow-lg h-100" style="border-left: 4px solid #00d2ff !important;">
+                <div class="card-body">
+                    <p class="text-secondary mb-1" style="font-size: 0.9rem;">Total Pendapatan</p>
+                    <h3 class="fw-bold text-white mb-0">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-dark border-secondary text-white shadow-lg h-100" style="border-left: 4px solid #ff007f !important;">
+                <div class="card-body">
+                    <p class="text-secondary mb-1" style="font-size: 0.9rem;">Rata-rata Biaya Kursus</p>
+                    <h3 class="fw-bold text-white mb-0">Rp {{ number_format($averageCoursePrice, 0, ',', '.') }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-dark border-secondary text-white shadow-lg h-100" style="border-left: 4px solid #00ff80 !important;">
+                <div class="card-body">
+                    <p class="text-secondary mb-1" style="font-size: 0.9rem;">Kursus Terpopuler</p>
+                    <h3 class="fw-bold text-white mb-0">{{ $popularCourse->name ?? '-' }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Area Grafik (UAS P16) -->
+    <div class="row g-4 mb-4">
+        <!-- Grafik 1: Enrollment per Course -->
+        <div class="col-md-6">
+            <div class="card bg-dark border-secondary shadow-lg h-100">
+                <div class="card-body">
+                    <h5 class="text-info fw-bold mb-4" style="font-family: 'Orbitron', sans-serif;">Grafik 1: Enrollment per Course (Top 5)</h5>
+                    <canvas id="chartCourse"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grafik 2: Trend Enrollment -->
+        <div class="col-md-6">
+            <div class="card bg-dark border-secondary shadow-lg h-100">
+                <div class="card-body">
+                    <h5 class="text-info fw-bold mb-4" style="font-family: 'Orbitron', sans-serif;">Grafik 2: Trend Enrollment Bulanan</h5>
+                    <canvas id="chartTrend"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabel Hak Akses & Info Profil Bawaan Kamu -->
     <div class="row g-4">
-        <!-- Tabel Hak Akses -->
         <div class="col-md-7">
             <div class="card bg-dark border-secondary text-white shadow-lg h-100">
                 <div class="card-body">
@@ -98,7 +152,6 @@
             </div>
         </div>
 
-        <!-- Enrollment Terbaru -->
         <div class="col-md-5">
             <div class="card bg-dark border-secondary text-white shadow-lg h-100">
                 <div class="card-body">
@@ -132,4 +185,70 @@
         </div>
     </div>
 </div>
+
+<!-- Script untuk Menampilkan Grafik -->
+<script>
+    // Data dari Controller
+    const courseData = {
+        labels: {!! json_encode($enrollmentPerCourse->pluck('name')) !!},
+        data: {!! json_encode($enrollmentPerCourse->pluck('total')) !!}
+    };
+
+    const trendData = {
+        labels: {!! json_encode($trendEnrollment->pluck('month')) !!},
+        data: {!! json_encode($trendEnrollment->pluck('total')) !!}
+    };
+
+    // Grafik 1: Bar Chart (Enrollment per Course)
+    const ctx1 = document.getElementById('chartCourse').getContext('2d');
+    new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: courseData.labels,
+            datasets: [{
+                label: 'Jumlah Pendaftar',
+                data: courseData.data,
+                backgroundColor: 'rgba(0, 210, 255, 0.6)',
+                borderColor: '#00d2ff',
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                x: { ticks: { color: '#fff' }, grid: { display: false } }
+            },
+            plugins: { legend: { labels: { color: '#fff' } } }
+        }
+    });
+
+    // Grafik 2: Line Chart (Trend Enrollment)
+    const ctx2 = document.getElementById('chartTrend').getContext('2d');
+    new Chart(ctx2, {
+        type: 'line',
+        data: {
+            labels: trendData.labels,
+            datasets: [{
+                label: 'Total Enrollment',
+                data: trendData.data,
+                backgroundColor: 'rgba(255, 0, 127, 0.2)',
+                borderColor: '#ff007f',
+                borderWidth: 2,
+                pointBackgroundColor: '#ff007f',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                x: { ticks: { color: '#fff' }, grid: { display: false } }
+            },
+            plugins: { legend: { labels: { color: '#fff' } } }
+        }
+    });
+</script>
 @endsection
